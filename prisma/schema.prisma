@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id          String      @id @default(cuid())
+  name        String
+  vertical    String      @default("education")
+  users       User[]
+  uploads     Upload[]
+  dashboards  Dashboard[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model User {
+  id             String        @id @default(cuid())
+  clerkId        String?       @unique
+  email          String        @unique
+  name           String?
+  role           UserRole      @default(MARKETER)
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Upload {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  fileName       String
+  fileType       UploadFileType
+  sourceUrl      String?
+  storageKey     String?
+  status         UploadStatus    @default(PENDING)
+  rawColumns     Json?
+  parseErrors    Json?
+  normalizedRows Json?
+  campaigns      Campaign[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model ParsedDataset {
+  id            String   @id @default(cuid())
+  uploadId      String   @unique
+  fileName      String
+  fileType      String
+  reportLevel   String
+  rowCount      Int
+  records       Json
+  mappedColumns Json
+  insights      Json
+  createdAt     DateTime @default(now())
+}
+
+model Campaign {
+  id            String   @id @default(cuid())
+  uploadId      String
+  upload        Upload   @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+  name          String
+  objective     String?
+  startDate     DateTime?
+  endDate       DateTime?
+  spend         Float    @default(0)
+  reach         Int      @default(0)
+  impressions   Int      @default(0)
+  clicks        Int      @default(0)
+  leads         Int      @default(0)
+  ctr           Float    @default(0)
+  cpc           Float    @default(0)
+  cpm           Float    @default(0)
+  frequency     Float    @default(0)
+  costPerResult Float    @default(0)
+  adSets        AdSet[]
+  insights      Insight[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([uploadId, name])
+}
+
+model AdSet {
+  id            String   @id @default(cuid())
+  campaignId    String
+  campaign      Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name          String
+  audience      String?
+  spend         Float    @default(0)
+  reach         Int      @default(0)
+  impressions   Int      @default(0)
+  clicks        Int      @default(0)
+  leads         Int      @default(0)
+  ctr           Float    @default(0)
+  cpc           Float    @default(0)
+  cpm           Float    @default(0)
+  frequency     Float    @default(0)
+  ads           Ad[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([campaignId, name])
+}
+
+model Ad {
+  id            String   @id @default(cuid())
+  adSetId       String
+  adSet         AdSet    @relation(fields: [adSetId], references: [id], onDelete: Cascade)
+  name          String
+  creativeType  String?
+  spend         Float    @default(0)
+  reach         Int      @default(0)
+  impressions   Int      @default(0)
+  clicks        Int      @default(0)
+  leads         Int      @default(0)
+  ctr           Float    @default(0)
+  cpc           Float    @default(0)
+  cpm           Float    @default(0)
+  frequency     Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([adSetId, name])
+}
+
+model Dashboard {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  mode           DashboardMode   @default(SIMPLE)
+  filters        Json?
+  shareToken     String?         @unique
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Insight {
+  id          String       @id @default(cuid())
+  campaignId  String?
+  campaign    Campaign?    @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  audience    InsightStyle
+  severity    InsightLevel @default(INFO)
+  title       String
+  summary     String
+  action      String?
+  createdAt   DateTime     @default(now())
+}
+
+enum UserRole {
+  CEO
+  PRINCIPAL
+  MARKETER
+  ANALYST
+  ADMIN
+}
+
+enum UploadFileType {
+  XLSX
+  CSV
+  PDF
+  DOC
+  DOCX
+  IMAGE
+  GOOGLE_SHEET
+}
+
+enum UploadStatus {
+  PENDING
+  PARSING
+  NORMALIZED
+  FAILED
+}
+
+enum DashboardMode {
+  SIMPLE
+  MODERATE
+  EXTREME
+}
+
+enum InsightStyle {
+  CEO
+  MARKETER
+  ANALYST
+}
+
+enum InsightLevel {
+  INFO
+  WARNING
+  CRITICAL
+  WIN
+}

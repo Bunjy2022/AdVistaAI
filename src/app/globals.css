@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 222 24% 8%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 24% 8%;
+  --muted: 210 20% 96%;
+  --muted-foreground: 218 12% 43%;
+  --border: 216 18% 88%;
+  --input: 216 18% 88%;
+  --ring: 184 68% 38%;
+  --primary: 184 78% 34%;
+  --primary-foreground: 0 0% 100%;
+  --success: 150 62% 40%;
+  --warning: 38 91% 51%;
+  --danger: 354 74% 54%;
+}
+
+.dark {
+  --background: 220 24% 7%;
+  --foreground: 210 22% 96%;
+  --card: 220 20% 10%;
+  --card-foreground: 210 22% 96%;
+  --muted: 220 16% 15%;
+  --muted-foreground: 218 14% 68%;
+  --border: 220 14% 20%;
+  --input: 220 14% 20%;
+  --ring: 184 68% 46%;
+  --primary: 184 72% 44%;
+  --primary-foreground: 220 24% 7%;
+  --success: 150 62% 48%;
+  --warning: 38 91% 58%;
+  --danger: 354 74% 62%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+::selection {
+  background: hsla(var(--primary), 0.18);
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.66));
+  backdrop-filter: blur(18px);
+}
+
+.dark .glass-panel {
+  background: linear-gradient(180deg, rgba(20, 27, 38, 0.84), rgba(14, 19, 27, 0.72));
+}
